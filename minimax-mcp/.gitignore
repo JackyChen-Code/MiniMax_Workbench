@@ -1,0 +1,38 @@
+# Local secrets / environment (do not commit)
+.env
+.env.*
+!.env.example
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+ENV/
+
+# Test / type / lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# uv lockfile (regenerate with `uv lock` locally)
+uv.lock
+
+# Frontend dependencies & build output
+node_modules/
+**/node_modules/
+webui/frontend/dist/
+webui/frontend/.vite/
+
+# Runtime / local data
+data/
