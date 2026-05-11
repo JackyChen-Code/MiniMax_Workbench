@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #0f0f0f;
-  --color-panel: #1a1a1a;
-  --color-panel-2: #242424;
-  --color-border: #2a2a2a;
-  --color-fg: #e5e5e5;
-  --color-fg-muted: #737373;
+  --color-bg: #0a0a0b;
+  --color-panel: #141415;
+  --color-panel-2: #1c1c1f;
+  --color-border: #2e2e32;
+  --color-fg: #ececee;
+  --color-fg-muted: #8b8b90;
+  /* 对齐 MiniMax 解决方案站常见绿色强调 */
+  --color-accent: #34d399;
+  --color-accent-dim: rgba(52, 211, 153, 0.14);
+  --color-header: #111113;
 }
 
 * {
@@ -31,4 +35,81 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
   border-radius: 3px;
+}
+
+/* Markdown 渲染样式 */
+.prose {
+  line-height: 1.7;
+}
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+.prose h1 { font-size: 1.5em; }
+.prose h2 { font-size: 1.25em; }
+.prose h3 { font-size: 1.1em; }
+.prose p {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+.prose ul, .prose ol {
+  padding-left: 1.5em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+.prose li {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+.prose code {
+  background: var(--color-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.prose pre {
+  background: var(--color-bg);
+  padding: 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.prose blockquote {
+  border-left: 3px solid var(--color-border);
+  padding-left: 1em;
+  margin-left: 0;
+  color: var(--color-fg-muted);
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+}
+.prose th, .prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.prose th {
+  background: var(--color-panel);
+  font-weight: 600;
+}
+.prose a {
+  color: #60a5fa;
+  text-decoration: underline;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 1em 0;
 }
