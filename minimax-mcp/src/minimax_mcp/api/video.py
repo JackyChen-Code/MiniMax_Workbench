@@ -11,14 +11,15 @@ from ..models import VideoGenRequest
 
 
 async def generate_video(req: VideoGenRequest) -> dict[str, Any]:
-    """视频生成（异步）。返回 task_id 用于后续查询。"""
-    body = {
+    """视频生成（异步）。返回 task_id 用于后续查询。与官方 POST /v1/video_generation 字段一致。"""
+    body: dict[str, Any] = {
         "model": req.model,
-        "prompt": req.prompt,
         "duration": req.duration,
         "resolution": req.resolution,
         "async_mode": req.async_mode,
     }
+    if req.prompt is not None and str(req.prompt).strip() != "":
+        body["prompt"] = req.prompt
     if req.first_frame_image:
         body["first_frame_image"] = req.first_frame_image
     if req.last_frame_image:
@@ -52,29 +53,23 @@ async def wait_for_video(task_id: str, poll_interval: int = 10, timeout: int = 3
 
         if status == "Success":
             file_id = result.get("file_id")
-            # 获取文件下载链接
-            async with MiniMaxClient() as client:
-                file_info = await client.retrieve_file(file_id)
-            download_url = file_info.get("file", {}).get("download_url")
-
-            # 下载视频
-            import httpx
+            if not file_id:
+                raise ValueError("任务成功但未返回 file_id")
+            # 使用带鉴权的 retrieve_content 拉取二进制；勿对 download_url 裸 GET（常返回非视频的小 JSON/HTML）。
             output_dir = settings.output_dir / "videos"
             output_dir.mkdir(parents=True, exist_ok=True)
             output_path = output_dir / f"video_{task_id}.mp4"
 
-            async with httpx.AsyncClient() as http_client:
-                resp = await http_client.get(download_url)
-                resp.raise_for_status()
-                with open(output_path, "wb") as f:
-                    f.write(resp.content)
+            async with MiniMaxClient() as client:
+                raw, _ctype = await client.retrieve_file_content(str(file_id))
+            output_path.write_bytes(raw)
 
             return {
                 "status": "success",
                 "task_id": task_id,
                 "file_id": file_id,
                 "video_path": str(output_path),
-                "download_url": download_url,
+                "bytes": len(raw),
             }
         elif status == "Fail":
             raise Exception(f"Video generation failed: {result.get('error_message', 'Unknown error')}")

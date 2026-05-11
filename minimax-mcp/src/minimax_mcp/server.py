@@ -113,7 +113,7 @@ async def minimax_tts(
     speed: float | None = 1.0,
     vol: float | None = 1.0,
     pitch: int | None = 0,
-    emotion: str | None = "happy",
+    emotion: str | None = None,
     output_format: Literal["pcm", "mp3", "flac", "wav"] = "mp3",
 ) -> dict[str, Any]:
     """文本合成语音。"""
@@ -212,7 +212,7 @@ async def minimax_image_generation(
 @mcp.tool(name="minimax.video_generation", description="视频生成（异步）。返回 task_id 用于后续查询。")
 async def minimax_video_generation(
     prompt: str | None = None,
-    model: str = "MiniMax-Hailuo-02",
+    model: str = "MiniMax-Hailuo-2.3",
     first_frame_image: str | None = None,
     last_frame_image: str | None = None,
     duration: int = 6,
@@ -250,6 +250,7 @@ async def minimax_query_video(
 async def minimax_music_generation(
     prompt: Annotated[str, Field(description="音乐描述，10-300 字符")],
     lyrics: Annotated[str, Field(description="歌词，按行分隔")],
+    model: Annotated[str | None, Field(description="官方 model，如 music-2.6、music-2.6-free、music-cover")] = None,
     sample_rate: int = 32000,
     bitrate: int = 128000,
     format: Literal["mp3", "wav", "pcm"] = "mp3",
@@ -258,6 +259,7 @@ async def minimax_music_generation(
     req = MusicGenRequest(
         prompt=prompt,
         lyrics=lyrics,
+        model=model,
         sample_rate=sample_rate,
         bitrate=bitrate,
         format=format,

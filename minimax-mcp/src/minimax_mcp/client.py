@@ -13,6 +13,13 @@ from typing import Any
 import httpx
 
 from .config import get_settings
+from .request_context import (
+    API_HOST_CN,
+    API_HOST_OVERSEAS,
+    get_request_api_host,
+    get_request_api_key,
+    normalize_api_host,
+)
 
 log = logging.getLogger(__name__)
 
@@ -31,11 +38,35 @@ class MiniMaxClient:
         self._client: httpx.AsyncClient | None = None
 
     async def __aenter__(self) -> MiniMaxClient:
+        rk = (get_request_api_key() or "").strip()
+        rh = get_request_api_host()
+        s = self.settings
+        if rh:
+            api_host = normalize_api_host(rh)
+            if rk:
+                api_key = rk
+            elif api_host == API_HOST_CN:
+                api_key = (s.api_key_cn or "").strip()
+            elif api_host == API_HOST_OVERSEAS:
+                api_key = (s.api_key_overseas or "").strip()
+            else:
+                api_key = ""
+        else:
+            api_host = normalize_api_host(s.api_host)
+            if rk:
+                api_key = rk
+            elif api_host == API_HOST_CN:
+                api_key = (s.api_key_cn or "").strip()
+            elif api_host == API_HOST_OVERSEAS:
+                api_key = (s.api_key_overseas or "").strip()
+            else:
+                api_key = ""
         self._client = httpx.AsyncClient(
-            base_url=self.settings.api_host,
+            base_url=api_host,
             timeout=self.settings.http_timeout,
+            trust_env=self.settings.http_trust_env,
             headers={
-                "Authorization": f"Bearer {self.settings.api_key}",
+                "Authorization": f"Bearer {api_key}",
                 "User-Agent": "minimax-mcp/0.1.0",
             },
         )
@@ -64,6 +95,8 @@ class MiniMaxClient:
         except Exception:
             msg = resp.text
             code = None
+        if resp.status_code == 404 and resp.request is not None:
+            msg = f"{msg} (request: {resp.request.url})"
         raise MiniMaxAPIError(resp.status_code, msg, code)
 
     # ------------------------------------------------------------------
@@ -115,14 +148,14 @@ class MiniMaxClient:
         return resp.json()
 
     async def voice_design(self, body: dict[str, Any]) -> dict[str, Any]:
-        """声音设计 /v1/voice_generation"""
-        resp = await self.client.post("/v1/voice_generation", json=body)
+        """声音设计 POST /v1/voice_design（开放平台「音色设计」）。"""
+        resp = await self.client.post("/v1/voice_design", json=body)
         self._check(resp)
         return resp.json()
 
     async def list_voices(self, voice_type: str = "all") -> dict[str, Any]:
-        """列出音色 /v1/voices"""
-        resp = await self.client.get("/v1/voices", params={"voice_type": voice_type})
+        """列出音色 POST /v1/get_voice（官方「查询可用音色 ID」）。"""
+        resp = await self.client.post("/v1/get_voice", json={"voice_type": voice_type})
         self._check(resp)
         return resp.json()
 
@@ -162,6 +195,52 @@ class MiniMaxClient:
         self._check(resp)
         return resp.json()
 
+    async def lyrics_generation(self, body: dict[str, Any]) -> dict[str, Any]:
+        """歌词生成 /v1/lyrics_generation"""
+        resp = await self.client.post("/v1/lyrics_generation", json=body)
+        self._check(resp)
+        return resp.json()
+
+    async def music_cover_preprocess(self, body: dict[str, Any]) -> dict[str, Any]:
+        """翻唱前处理 /v1/music_cover_preprocess（两步翻唱第一步）"""
+        resp = await self.client.post("/v1/music_cover_preprocess", json=body)
+        self._check(resp)
+        return resp.json()
+
+    # ------------------------------------------------------------------
+    # T2A Async（长文本异步语音）
+    # ------------------------------------------------------------------
+
+    async def t2a_async_v2_create(self, body: dict[str, Any]) -> dict[str, Any]:
+        """创建异步 T2A 任务 POST /v1/t2a_async_v2"""
+        resp = await self.client.post("/v1/t2a_async_v2", json=body)
+        self._check(resp)
+        return resp.json()
+
+    async def query_t2a_async_v2(self, task_id: str) -> dict[str, Any]:
+        """查询异步 T2A 任务 GET /v1/query/t2a_async_query_v2"""
+        resp = await self.client.get("/v1/query/t2a_async_query_v2", params={"task_id": task_id})
+        self._check(resp)
+        return resp.json()
+
+    # ------------------------------------------------------------------
+    # Video Agent（模板视频）
+    # ------------------------------------------------------------------
+
+    async def video_template_generation(self, body: dict[str, Any]) -> dict[str, Any]:
+        """视频模板 / Agent POST /v1/video_template_generation"""
+        resp = await self.client.post("/v1/video_template_generation", json=body)
+        self._check(resp)
+        return resp.json()
+
+    async def query_video_template_generation(self, task_id: str) -> dict[str, Any]:
+        """查询模板视频任务 GET /v1/query/video_template_generation"""
+        resp = await self.client.get(
+            "/v1/query/video_template_generation", params={"task_id": task_id}
+        )
+        self._check(resp)
+        return resp.json()
+
     # ------------------------------------------------------------------
     # Files
     # ------------------------------------------------------------------
@@ -178,6 +257,55 @@ class MiniMaxClient:
     async def retrieve_file(self, file_id: str) -> dict[str, Any]:
         """获取文件信息 /v1/files/retrieve"""
         resp = await self.client.get("/v1/files/retrieve", params={"file_id": file_id})
+        self._check(resp)
+        return resp.json()
+
+    async def list_files(
+        self,
+        page: int = 1,
+        size: int = 20,
+        purpose: str | None = None,
+    ) -> dict[str, Any]:
+        """列出文件 GET /v1/files/list（purpose 按环境可能必填，见文档）。"""
+        params: dict[str, Any] = {"page": page, "size": size}
+        if purpose:
+            params["purpose"] = purpose
+        resp = await self.client.get("/v1/files/list", params=params)
+        self._check(resp)
+        return resp.json()
+
+    async def retrieve_file_content(self, file_id: str) -> tuple[bytes, str | None]:
+        """下载文件内容：优先 GET /v1/files/retrieve_content。
+
+        部分环境（如国内站视频）会返回很小的 JSON（base_resp 非 0），此时改用
+        ``retrieve`` 返回的 ``download_url`` 拉取二进制（与官方 OSS 签名 URL 一致）。
+        """
+        resp = await self.client.get("/v1/files/retrieve_content", params={"file_id": file_id})
+        self._check(resp)
+        ctype = (resp.headers.get("content-type") or "").lower()
+        body = resp.content
+        looks_json = body.strip().startswith(b"{") and len(body) < 16384
+        if looks_json and b"base_resp" in body[:600]:
+            try:
+                payload = resp.json()
+                br = payload.get("base_resp") if isinstance(payload, dict) else None
+            except Exception:
+                br = None
+            if isinstance(br, dict) and int(br.get("status_code", 0)) != 0:
+                info = await self.retrieve_file(file_id)
+                dl = (info.get("file") or {}).get("download_url")
+                if not dl:
+                    msg = br.get("status_msg") or "retrieve_content failed"
+                    raise MiniMaxAPIError(resp.status_code, str(msg), str(br.get("status_code")))
+                r2 = await self.client.get(dl, follow_redirects=True)
+                self._check(r2)
+                return r2.content, r2.headers.get("content-type")
+        return body, resp.headers.get("content-type")
+
+    async def delete_file(self, file_id: int | str, purpose: str) -> dict[str, Any]:
+        """删除文件 POST /v1/files/delete"""
+        fid: int | str = int(file_id) if str(file_id).isdigit() else file_id
+        resp = await self.client.post("/v1/files/delete", json={"file_id": fid, "purpose": purpose})
         self._check(resp)
         return resp.json()
 
