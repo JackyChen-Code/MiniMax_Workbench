@@ -50,6 +50,8 @@ MiniMax MCP Server 将 [MiniMax](https://www.minimaxi.com/) 的全模态能力�
 
 ### 安装步骤
 
+以下命令默认在 **`minimax-mcp/`** 目录（含 `pyproject.toml`）下执行。
+
 #### 1. 克隆仓库
 
 ```bash
@@ -81,13 +83,22 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
-#### 3. 配置 API 密钥
+#### 3. 配置 API 密钥（`.env.example` → `.env`）
+
+> **准备阶段必做**：仓库里随代码提供的是 **[`.env.example`](minimax-mcp/.env.example)**，仅作模板，**不要**只在里面改密钥却沿用该文件名。应用实际读取的是同目录下的 **`.env`**（该文件通常加入 `.gitignore`，不会提交）。请**先复制一份并改名为 `.env`**，再编辑其中的密钥与可选项。
 
 ```bash
+# 在 minimax-mcp 目录下执行（得到真正的 .env 文件）
 cp .env.example .env
 ```
 
-编辑 `.env` 文件，填入你的 MiniMax API 密钥：
+Windows PowerShell 可使用：
+
+```powershell
+Copy-Item .env.example .env
+```
+
+然后编辑 **`.env`**（不是 `.env.example`），填入你的 MiniMax API 密钥，例如：
 
 ```bash
 # 国内 API Key（必填）
@@ -96,6 +107,8 @@ MINIMAX_API_KEY_CN=your-api-key-here
 # 海外 API Key（可选）
 MINIMAX_API_KEY_OVERSEAS=your-overseas-api-key-here
 ```
+
+`.env.example` 中还列有 API 主机、默认模型、历史目录等说明，复制到 `.env` 后可按需保留或修改。
 
 获取 API 密钥: [MiniMax 开放平台](https://platform.minimaxi.com/)
 
@@ -305,7 +318,7 @@ npm run dev
     ├── data/                     # 数据存储目录
     │   └── artifacts/            # 生成的文件
     ├── pyproject.toml            # Python 项目配置
-    └── .env.example              # 环境变量示例
+    └── .env.example              # 环境变量模板（本地需复制为 .env）
 ```
 
 详细的项目结构说明请查看 [docs/PROJECT_STRUCTURE.md](minimax-mcp/docs/PROJECT_STRUCTURE.md)。
@@ -327,9 +340,9 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 # 3. 安装开发依赖
 uv pip install -e ".[dev]"
 
-# 4. 配置环境变量
+# 4. 由 .env.example 复制出 .env，再编辑 .env 填入 API 密钥（勿只改 .env.example）
 cp .env.example .env
-# 编辑 .env 填入 API 密钥
+# 编辑 .env（不是 .env.example）
 
 # 5. 运行测试
 uv run pytest tests/ -v
