@@ -4,9 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green.svg)](https://modelcontextprotocol.io/)
 
-> **将 MiniMax 全模态 AI 能力封装为 MCP 工具，支持 Claude Code 及其他 MCP 客户端调用**
+> **将 MiniMax 全模态能力接入 MCP 客户端，并提供本地 Web 工作台：统一创作、落盘管理与历史回溯**
 
-MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https://www.minimaxi.com/) 的全模态 AI 能力（文本生成、语音合成、声音克隆、声音设计、图像生成、视频生成、音乐生成）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，让 AI 助手能够直接调用 MiniMax 的各项能力。
+MiniMax MCP Server 将 [MiniMax](https://www.minimaxi.com/) 的全模态能力（文本生成、语音合成、声音克隆与音色设计、图像 / 视频 / 音乐生成等）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，供 Claude Code、Claude Desktop 等客户端直接调用。
+
+与此同时，项目内置**本地 Web 工作台**：在浏览器里即可完成调用与预览，将图像、音频、视频、音乐等生成物**便捷保存到本机**（默认落在项目数据目录，可按需配置），并配合**历史记录**支持回溯参数与结果、在既有上下文中继续迭代，减少重复输入与「找不回上次那条」的困扰。
 
 ![项目架构图](minimax-mcp/docs/assets/architecture.png)
 
@@ -27,12 +29,14 @@ MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https
 
 ### 项目特性
 
-- **双模态架构**: 既提供 MCP stdio 服务器供 AI 客户端调用，也提供 WebUI 可视化界面
-- **完整的多模态能力**: 覆盖文本、语音、图像、视频、音乐五大模态
-- **灵活的配置**: 支持国内/海外 API 密钥切换，环境变量配置
-- **现代化的 WebUI**: React + TypeScript + Tailwind CSS 构建的精美界面
-- **类型安全**: 全程使用 Pydantic 模型进行数据验证
-- **开发者友好**: 完整的类型提示、详细的错误处理、丰富的示例代码
+- **双形态交付**: 同一套后端能力，既可作为 **MCP stdio 服务**接入 AI 助手，也可通过 **本地 Web 工作台**在浏览器中独立完成创作与调试。
+- **本地 Web 工作台**: 面向「人机协同」场景，把文生图、语音与音色、视频、音乐等能力集中到一页式流程里；生成内容**本地落盘**，便于整理素材、二次剪辑或归档，无需在多个工具间来回导出。
+- **历史与上下文延续**: 支持会话与模块维度的**历史记录**，可查看过往请求与产出，在相近参数下快速复用或微调，实现事实上的**回溯与「接着聊 / 接着改」**，降低反复从零描述的成本。
+- **完整的多模态能力**: 覆盖文本、语音、图像、视频、音乐及文件服务，与 MiniMax 开放平台能力对齐。
+- **灵活的配置**: 支持国内 / 海外 API 与主机切换，环境变量与 Web 端设置并存。
+- **现代化的 WebUI**: React + TypeScript + Tailwind CSS，界面清晰、模块边界清楚。
+- **类型安全**: 全程使用 Pydantic 模型进行数据验证。
+- **开发者友好**: 完整的类型提示、错误处理与测试、示例，便于二次扩展。
 
 ## 快速开始
 
@@ -182,7 +186,15 @@ Claude: [调用 minimax.tts] 合成语音...
 Claude: [调用 minimax.image_generation] 生成图像...
 ```
 
-### 方式二: 使用 WebUI
+### 方式二: 使用本地 Web 工作台（WebUI）
+
+若你更习惯在浏览器里点选、预览和整理素材，可直接使用内置的 **本地 Web 工作台**。它运行在 `127.0.0.1`（默认端口见下文），数据与产出默认保存在本仓库配置的数据目录中，适合：
+
+- **一站式调用**：对话、TTS、音色管理、图像 / 视频 / 音乐等模块同域集成，减少切换成本。
+- **生成物就近保存**：图像、音频、视频、音乐等可按模块写入本地约定路径（详见「常见问题」中的输出目录说明），便于备份与后续编辑。
+- **历史与回溯**：各功能模块维护操作与结果历史，可回看当时参数与文件引用，在相似任务上快速复现或微调，支持在连贯上下文中继续尝试（与纯「一次性网页 Demo」不同，更偏工作流与可复用性）。
+
+> 说明：WebUI 与 MCP 共用同一套后端与配置；你可以白天用工作台做批量出图 / 出音，晚上把同一环境交给 Claude 通过 MCP 调用，互不冲突。
 
 #### 启动 WebUI
 
@@ -212,19 +224,30 @@ npm run dev
 
 ![WebUI 界面](minimax-mcp/docs/assets/webui-preview.png)
 
+下表按侧边栏模块列出能力要点；多数模块与**历史面板**联动，便于对照上次生成结果继续调整。
+
 | 模块 | 功能描述 |
 |-----|---------|
-| **Dashboard** | 系统状态概览、快速导航 |
-| **Chat** | 文本对话，支持多种模型 |
-| **TTS** | 语音合成，支持实时预览 |
-| **TTS Async** | 长文本异步语音合成 |
-| **Voices** | 音色管理（列表/克隆/设计） |
-| **Image** | 图像生成 |
-| **Video** | 视频生成（文生/图生/首尾帧） |
-| **Video Agent** | 模板视频生成 |
-| **Music** | 音乐生成 |
-| **File Service** | 文件上传下载管理 |
-| **Settings** | 系统配置 |
+| **Dashboard** | 系统状态、快捷入口与总览 |
+| **Chat** | 多模型文本对话；结合历史可延续同一话题或改写上一轮输出 |
+| **TTS** | 语音合成与试听；便于与音色、历史记录交叉对照 |
+| **TTS Async** | 长文本异步语音，适合章节级内容落盘 |
+| **Voices** | 系统音色列表、克隆与设计，统一管理「声音资产」 |
+| **Image** | 文生图及参数管理，图像文件本地可追溯 |
+| **Video** | 文生 / 图生 / 首尾帧等视频能力 |
+| **Video Agent** | 模板化视频流程，降低重复搭参数成本 |
+| **Music** | 文生音乐与歌词向创作 |
+| **File Service** | 上传、下载与文件管理，衔接其它模块产出 |
+| **Settings** | API、主机与 Web 行为等系统配置 |
+
+<details>
+<summary><strong>进阶</strong>：历史记录在磁盘上的对应关系</summary>
+
+各功能模块（含 **Chat** 等页）侧栏中的「历史」条目，由前端经后端统一持久化到 **`web_module_history.json`**（按路由 `pathname` 分桶；合并后每路径约保留最近 40 条，与前端 `moduleHistory` 实现一致）。文件所在目录由 **`MINIMAX_WEB_HISTORY_DIR`** 决定：未配置时默认为 **Python 项目根**（含 `pyproject.toml` 的 `minimax-mcp/`）下的 **`data/`**，即默认 **`minimax-mcp/data/web_module_history.json`**，与 **`data/artifacts/`**（**`MINIMAX_OUTPUT_DIR`** 等）同属该数据根。运行时可调用 **`GET /api/module-history/paths`** 查看当前解析后的目录与文件绝对路径。
+
+早期版本曾在浏览器 **`localStorage`**（键 `minimax-web-module-history-v1`）中缓存模块历史；当前逻辑会拉取后端 JSON 为权威数据源，并在适当时机迁移、清理旧键，以 **`web_module_history.json`** 为准。
+
+</details>
 
 ## 项目结构
 
