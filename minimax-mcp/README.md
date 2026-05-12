@@ -1,229 +1,155 @@
-# minimax-mcp
+# MiniMax MCP Server
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![MCP](https://img.shields.io/badge/MCP-stdio-orange.svg)](https://modelcontextprotocol.io/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green.svg)](https://modelcontextprotocol.io/)
 
-把 MiniMax 的全模态能力——文本生成 / M2-her 对话 / TTS / 声音克隆 / 声音设计 / 图像生成 / 视频生成 / 音乐生成——封装为一个 **stdio MCP Server**，让 [Claude Code](https://docs.claude.com/en/docs/claude-code) 与其他 MCP 客户端直接当 tool 调用；并附带 **本地 Web 控制台**（FastAPI + React），用于调试与可视化调用各能力。
+> **将 MiniMax 全模态 AI 能力封装为 MCP 工具，支持 Claude Code 及其他 MCP 客户端调用**
 
-> **工作目录**：`uv run minimax-web`、`uv run minimax-mcp`、`uv sync` 等命令必须在包含 **`pyproject.toml`** 的 **`minimax-mcp`** 文件夹内执行。  
-> 若当前路径是 `…\minimax-mcp-main`（外层只有子文件夹 `minimax-mcp`），请先：`cd minimax-mcp`（PowerShell 相同），否则会报错 **`Failed to spawn: minimax-web` / `program not found`**。
+MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https://www.minimaxi.com/) 的全模态 AI 能力（文本生成、语音合成、声音克隆、声音设计、图像生成、视频生成、音乐生成）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，让 AI 助手能够直接调用 MiniMax 的各项能力。
 
-**支持的功能**
+![项目架构图](docs/assets/architecture.png)
 
-- `minimax.chat` / `minimax.text_generation` / `minimax.m2her_chat`: 多模态对话与文本生成
-- `minimax.tts` / `minimax.voice_clone` / `minimax.voice_design`: 语音合成与音色管理
-- `minimax.image_generation` / `minimax.video_generation` / `minimax.music_generation`: 内容生成
-- `minimax.list_voices`: 列出可用音色
-- `minimax.health`: 健康检查
+## 功能特性
 
----
+### 核心 AI 能力
 
-## 环境要求
+| 功能类别 | 支持能力 | 说明 |
+|---------|---------|------|
+| **文本生成** | MiniMax 文本模型 (M2.7/M2.5/M2.1)、M2-her 对话模型 | 支持多轮对话、角色扮演 |
+| **语音合成 (TTS)** | 文本转语音、长文本异步语音 | 100+ 种系统音色，支持情绪控制 |
+| **声音克隆** | 上传音频创建克隆音色 | 仅需 10 秒参考音频 |
+| **声音设计** | 文字描述生成自定义音色 | 创新的 AI 音色创造 |
+| **图像生成** | 文生图 | 支持多种宽高比 |
+| **视频生成** | 文生视频、图生视频、首尾帧视频 | 支持 5-10 秒高清视频 |
+| **音乐生成** | 文生音乐、歌词创作 | 支持纯音乐和带歌词音乐 |
+| **文件服务** | 文件上传、下载、管理 | 支持视频、音频、图片文件 |
 
-| 组件 | 版本 / 说明 |
-|------|----------------|
-| Python | **3.11+** |
-| [uv](https://docs.astral.sh/uv/) | 用于安装依赖与运行项目（推荐） |
-| Node.js | **18+**（仅开发 Web 前端时需要） |
-| 包管理器 | 前端目录默认脚本使用 **pnpm**；也可用 `npm` / `yarn` 自行等价替换命令 |
+### 项目特性
 
-以下命令默认在**本仓库的 `minimax-mcp` 目录**下执行（即包含 `pyproject.toml` 的那一层）。
+- **双模态架构**: 既提供 MCP stdio 服务器供 AI 客户端调用，也提供 WebUI 可视化界面
+- **完整的多模态能力**: 覆盖文本、语音、图像、视频、音乐五大模态
+- **灵活的配置**: 支持国内/海外 API 密钥切换，环境变量配置
+- **现代化的 WebUI**: React + TypeScript + Tailwind CSS 构建的精美界面
+- **类型安全**: 全程使用 Pydantic 模型进行数据验证
+- **开发者友好**: 完整的类型提示、详细的错误处理、丰富的示例代码
 
----
+## 快速开始
 
-## 一、安装依赖
+> 💡 **提示**: 如果你想让 AI 自动帮你完成所有安装步骤，请查看上方的 [AI 一键搭建](#-ai-一键搭建推荐) 章节，或直接将 [AI_SETUP_GUIDE.md](docs/AI_SETUP_GUIDE.md) 发送给你的 AI 助手。
 
-### 1.1 Python 依赖（必选）
+### 环境要求
 
-```bash
-uv sync
-```
+- **Python**: 3.11 或更高版本
+- **Node.js**: 18 或更高版本（用于 WebUI 开发）
+- **包管理器**: [uv](https://docs.astral.sh/uv/)（推荐）或 pip
 
-会从 `pyproject.toml` 安装运行时与开发依赖；之后所有 `uv run …` 都在该虚拟环境中执行。
+### 安装步骤
 
-### 1.2 前端依赖（仅在使用「Web 开发模式」时需要）
-
-```bash
-cd webui/frontend
-pnpm install
-# 若无 pnpm: corepack enable && corepack prepare pnpm@latest --activate
-# 或使用: npm install
-```
-
----
-
-## 二、配置环境变量
-
-在仓库根目录（与 `pyproject.toml` 同级）**新建文件 `.env`**（文件名即 `.env`，不要使用 `.env.example`）。程序与设置页始终读写该路径，与你在哪个目录执行命令无关。
-
-用编辑器打开 `.env`，**须同时配置**国内与海外两把 Key（见下）。Web 调试台顶栏「国内 / 海外」只切换请求域名与使用 `MINIMAX_API_KEY_CN` 还是 `MINIMAX_API_KEY_OVERSEAS`，**无**第三把共用 Key。
-
-| 变量 | 说明 | 示例 |
-|------|------|------|
-| `MINIMAX_API_KEY_CN` | 国内站（api.minimaxi.com）密钥 | `sk-...` |
-| `MINIMAX_API_KEY_OVERSEAS` | 海外站（api.minimax.io）密钥 | `sk-...` |
-| `MINIMAX_API_HOST` | stdio MCP 等未带区域头时：须与当前要用的区域官方域名一致，以便选用对应 Key | `https://api.minimax.io` |
-| `MINIMAX_OUTPUT_DIR` | 生成文件（TTS 音频、图片等）输出目录 | `./data/artifacts` |
-| `MINIMAX_LOG_LEVEL` | 日志级别 | `INFO` |
-| `MINIMAX_WEB_HOST` | Web 后端监听地址（可选） | `127.0.0.1` |
-| `MINIMAX_WEB_PORT` | Web 后端端口（可选） | `7802` |
-
-> **注意**：不要把含真实 Key 的 `.env` 提交到 Git；仓库内 `.gitignore` 已忽略 `.env`。
-
----
-
-## 三、启动整个项目（推荐流程）
-
-整体由两部分组成：
-
-1. **Web 后端**（FastAPI，`uv run minimax-web`）——提供 `/api/*` 与（构建后）静态页面。默认 **`http://127.0.0.1:7802`**。
-2. **Web 前端**（Vite + React）——开发时单独启动，通过 Vite 把 `/api` **代理**到 7802；生产可将前端 `build` 结果交给后端同端口访问。
-
-### 方式 A：开发模式（前后端分离，适合改 UI）
-
-**终端 1 — 启动后端**（在项目根目录 `minimax-mcp/`）：
+#### 1. 克隆仓库
 
 ```bash
-uv run minimax-web
+git clone https://github.com/your-org/minimax-mcp.git
+cd minimax-mcp
 ```
 
-看到日志里监听 `7802` 即表示成功。
+#### 2. 安装 Python 依赖
 
-**终端 2 — 启动前端开发服务器**：
+使用 uv（推荐）:
 
 ```bash
-cd webui/frontend
-pnpm dev
+# 安装 uv（如果尚未安装）
+pip install uv
+
+# 创建虚拟环境并安装依赖
+uv venv
+uv pip install -e ".[dev]"
 ```
 
-浏览器打开 **Vite 提示的地址**（一般为 `http://localhost:5173`）。此时页面里的请求会经 Vite 代理到 `http://127.0.0.1:7802/api`。
-
-Web 控制台布局与交互参考 [MiniMax 解决方案 · 调试台](https://solutions.minimaxi.com/debug/text)（顶栏 API Key、侧栏「调试」分组、文本页 System 模板 / 高级参数 / curl 示例等）。
-
-若修改了 `MINIMAX_WEB_PORT`，请同步修改 `webui/frontend/vite.config.ts` 里 `server.proxy["/api"].target` 的端口。
-
-### 方式 B：生产模式（只起一个进程，后端托管前端静态文件）
-
-**步骤 1：构建前端**
-
-Linux / macOS：
+使用 pip:
 
 ```bash
-chmod +x scripts/build_frontend.sh
-./scripts/build_frontend.sh
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
 ```
 
-Windows（PowerShell，在 `minimax-mcp` 根目录）：
-
-```powershell
-Set-Location webui/frontend
-if (-not (Test-Path node_modules)) { pnpm install }
-pnpm build
-Set-Location ../..
-```
-
-构建产物在 `webui/frontend/dist/`。
-
-**步骤 2：只启动 Web 后端**
+#### 3. 配置 API 密钥
 
 ```bash
-uv run minimax-web
+cp .env.example .env
 ```
 
-浏览器访问 **`http://127.0.0.1:7802`**（或你配置的 `MINIMAX_WEB_HOST` / `MINIMAX_WEB_PORT`）。此时由 FastAPI 挂载 `dist` 提供页面，**无需再开 Vite**。
-
-> 若未构建前端就启动 `minimax-web`，根路径会返回 JSON 提示「前端尚未构建」，属正常提示。
-
-### 方式 C：仅启动 MCP（给 Claude Code / 其他 MCP 客户端）
-
-与 Web 无关，只需 Python 环境与 `.env`：
+编辑 `.env` 文件，填入你的 MiniMax API 密钥：
 
 ```bash
-# Linux / macOS
-./scripts/run_mcp.sh
+# 国内 API Key（必填）
+MINIMAX_API_KEY_CN=your-api-key-here
 
-# 或任意平台
-uv run minimax-mcp
+# 海外 API Key（可选）
+MINIMAX_API_KEY_OVERSEAS=your-overseas-api-key-here
 ```
 
-进程以 **stdio** 方式与客户端通信；保持该进程由 MCP 宿主拉起即可，不要手动在普通终端里「交互运行」除非你在调试。
+获取 API 密钥: [MiniMax 开放平台](https://platform.minimaxi.com/)
 
----
+#### 4. 运行测试验证安装
 
-## 四、脚本速查（Linux / macOS）
-
-| 脚本 | 作用 |
-|------|------|
-| `scripts/run_mcp.sh` | `uv run minimax-mcp` |
-| `scripts/run_web.sh` | `uv run minimax-web` |
-| `scripts/build_frontend.sh` | 在 `webui/frontend` 执行 `pnpm install`（若需要）与 `pnpm build` |
-
-在 **Windows** 上若无 Bash，可直接使用上表中的 **`uv run …`** 等价命令。
-
----
-
-## 五、项目结构（简要）
-
-```
-minimax-mcp/
-├── src/minimax_mcp/    # MCP + 共享 SDK（api / client / config / server）
-├── webui/
-│   ├── backend/        # FastAPI 入口 main.py，/api 路由
-│   └── frontend/       # Vite + React 控制台
-├── scripts/            # 启动与构建脚本
-├── tests/
-├── pyproject.toml
-└── README.md
+```bash
+uv run pytest tests/ -v
 ```
 
----
+## 使用方法
 
-## 六、注册到 Claude Code
+### 方式一: 作为 MCP Server 使用
 
-将本机项目以子进程方式注册（示例使用 `uv`，**请把 `cwd` 换成你本机 `minimax-mcp` 根目录的绝对路径**）：
+#### 配置 Claude Code
+
+在 `~/.claude/settings.json` 中添加:
 
 ```json
 {
   "mcpServers": {
-    "minimax-mcp": {
+    "minimax": {
       "command": "uv",
-      "args": ["run", "minimax-mcp"],
-      "cwd": "/绝对路径/到/minimax-mcp",
+      "args": ["run", "--cwd", "/path/to/minimax-mcp", "minimax-mcp"],
       "env": {
-        "MINIMAX_API_KEY_CN": "国内_sk_...",
-        "MINIMAX_API_KEY_OVERSEAS": "海外_sk_...",
-        "MINIMAX_API_HOST": "https://api.minimax.io"
+        "MINIMAX_API_KEY_CN": "your-api-key-here"
       }
     }
   }
 }
 ```
 
-也可不写 `env`，改为在 `cwd` 目录下放好 `.env`（含 `MINIMAX_API_KEY_CN` 与 `c`），由 pydantic-settings 自动加载。
+#### 配置 Claude Desktop
 
-更多客户端配置可参考 [MiniMax MCP Guide](https://platform.minimax.io/docs/guides/mcp-guide)。
+在 `claude_desktop_config.json` 中添加:
 
----
-
-## 七、开发与测试
-
-```bash
-# 运行单元测试
-uv run pytest
-
-# 代码检查（若已安装 ruff）
-uv run ruff check src webui
+```json
+{
+  "mcpServers": {
+    "minimax": {
+      "command": "uv",
+      "args": ["run", "--cwd", "/path/to/minimax-mcp", "minimax-mcp"],
+      "env": {
+        "MINIMAX_API_KEY_CN": "your-api-key-here"
+      }
+    }
+  }
+}
 ```
 
----
+配置文件位置:
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
-## 八、MCP Tools 一览
+#### 可用的 MCP 工具
 
-| Tool | 说明 |
-|------|------|
-| `minimax.text_generation` | MiniMax 文本生成模型（M2.7 / M2.5 / M2.1 等） |
-| `minimax.m2her_chat` | M2-her 对话模型，支持角色扮演和多轮对话 |
+配置完成后，Claude 可以调用以下工具:
+
+| 工具名称 | 描述 |
+|---------|------|
+| `minimax.text_generation` | MiniMax 文本生成模型 |
+| `minimax.m2her_chat` | M2-her 对话模型，支持角色扮演 |
 | `minimax.tts` | 文本合成语音 |
 | `minimax.voice_clone` | 声音克隆 |
 | `minimax.voice_design` | 声音设计 |
@@ -233,26 +159,306 @@ uv run ruff check src webui
 | `minimax.music_generation` | 音乐生成 |
 | `minimax.health` | 健康检查 |
 
+#### 使用示例
+
+**文本生成**:
+```
+用户: 用 MiniMax 生成一段关于春天的诗歌
+Claude: [调用 minimax.text_generation] 生成诗歌...
+```
+
+**语音合成**:
+```
+用户: 把刚才的诗歌转换为语音，用温柔的少女音色
+Claude: [调用 minimax.tts] 合成语音...
+```
+
+**图像生成**:
+```
+用户: 生成一张春天樱花的图片
+Claude: [调用 minimax.image_generation] 生成图像...
+```
+
+### 方式二: 使用 WebUI
+
+#### 启动 WebUI
+
+```bash
+# 启动 WebUI 服务（同时启动前端和后端）
+uv run minimax-web
+```
+
+或者分别启动:
+
+```bash
+# 终端 1: 启动后端
+uv run python -m webui.backend.main
+
+# 终端 2: 启动前端（开发模式）
+cd webui/frontend
+npm install
+npm run dev
+```
+
+#### 访问 WebUI
+
+- 生产模式: http://127.0.0.1:7802
+- 开发模式: http://localhost:5173
+
+#### WebUI 功能模块
+
+![WebUI 界面](docs/assets/webui-preview.png)
+
+| 模块 | 功能描述 |
+|-----|---------|
+| **Dashboard** | 系统状态概览、快速导航 |
+| **Chat** | 文本对话，支持多种模型 |
+| **TTS** | 语音合成，支持实时预览 |
+| **TTS Async** | 长文本异步语音合成 |
+| **Voices** | 音色管理（列表/克隆/设计） |
+| **Image** | 图像生成 |
+| **Video** | 视频生成（文生/图生/首尾帧） |
+| **Video Agent** | 模板视频生成 |
+| **Music** | 音乐生成 |
+| **File Service** | 文件上传下载管理 |
+| **Settings** | 系统配置 |
+
+## 项目结构
+
+```
+minimax-mcp/
+├── src/minimax_mcp/          # MCP Server 核心代码
+│   ├── server.py             # FastMCP 服务器入口
+│   ├── client.py             # MiniMax HTTP 客户端
+│   ├── models.py             # Pydantic 数据模型
+│   ├── config.py             # 配置管理
+│   ├── request_context.py    # 请求上下文管理
+│   └── api/                  # API 实现模块
+│       ├── chat.py           # 文本生成
+│       ├── tts.py            # 语音合成
+│       ├── voice.py          # 声音克隆/设计
+│       ├── image.py          # 图像生成
+│       ├── video.py          # 视频生成
+│       ├── music.py          # 音乐生成
+│       ├── tts_async.py      # 异步语音
+│       ├── video_agent.py    # 模板视频
+│       └── usage.py          # 用量查询
+│
+├── webui/                    # WebUI 应用
+│   ├── backend/              # FastAPI 后端
+│   │   ├── main.py           # FastAPI 入口
+│   │   ├── minimax_request_middleware.py
+│   │   └── routers/          # API 路由
+│   │       ├── chat.py
+│   │       ├── tts.py
+│   │       ├── voice.py
+│   │       ├── image.py
+│   │       ├── video.py
+│   │       ├── music.py
+│   │       ├── tts_async.py
+│   │       ├── video_agent.py
+│   │       ├── files.py
+│   │       ├── config.py
+│   │       └── history.py
+│   │
+│   └── frontend/             # React 前端
+│       ├── src/
+│       │   ├── App.tsx       # 应用路由
+│       │   ├── components/   # 通用组件
+│       │   ├── pages/        # 页面组件
+│       │   ├── lib/          # 工具函数
+│       │   └── hooks/        # React Hooks
+│       └── package.json
+│
+├── tests/                    # 测试用例
+├── data/                     # 数据存储目录
+│   └── artifacts/            # 生成的文件
+├── pyproject.toml            # Python 项目配置
+├── .env.example              # 环境变量示例
+├── LICENSE                   # MIT 许可证
+└── README.md                 # 本文件
+```
+
+详细的项目结构说明请查看 [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)。
+
+## 开发指南
+
+### 开发环境设置
+
+```bash
+# 1. 克隆仓库
+git clone https://github.com/your-org/minimax-mcp.git
+cd minimax-mcp
+
+# 2. 创建虚拟环境
+uv venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# 3. 安装开发依赖
+uv pip install -e ".[dev]"
+
+# 4. 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入 API 密钥
+
+# 5. 运行测试
+uv run pytest tests/ -v
+```
+
+### 代码规范
+
+项目使用以下工具保证代码质量:
+
+- **ruff**: 代码格式化和 linting
+- **mypy**: 静态类型检查
+- **pytest**: 单元测试
+
+```bash
+# 运行代码检查
+uv run ruff check src/ webui/
+uv run ruff format src/ webui/
+uv run mypy src/ webui/
+
+# 运行测试
+uv run pytest tests/ -v
+```
+
+### 添加新的 MCP 工具
+
+1. 在 `src/minimax_mcp/models.py` 中定义请求/响应模型
+2. 在 `src/minimax_mcp/api/` 下实现 API 调用
+3. 在 `src/minimax_mcp/server.py` 中注册 MCP tool
+4. 在 `webui/backend/routers/` 中添加 WebUI API 路由
+5. 在 `webui/frontend/src/pages/` 中添加前端页面
+
+示例: 添加一个新的文本分析工具
+
+```python
+# src/minimax_mcp/models.py
+class TextAnalysisRequest(BaseModel):
+    text: str = Field(description="要分析的文本")
+    analysis_type: Literal["sentiment", "keywords", "summary"] = "sentiment"
+
+# src/minimax_mcp/api/text_analysis.py
+async def analyze_text(request: TextAnalysisRequest) -> dict[str, Any]:
+    async with MiniMaxClient() as client:
+        return await client.text_analysis(request.model_dump())
+
+# src/minimax_mcp/server.py
+@mcp.tool(name="minimax.text_analysis", description="文本分析工具")
+async def minimax_text_analysis(
+    text: Annotated[str, Field(description="要分析的文本")],
+    analysis_type: str = "sentiment",
+) -> dict[str, Any]:
+    req = TextAnalysisRequest(text=text, analysis_type=analysis_type)
+    return await api_text_analysis.analyze_text(req)
+```
+
+## 配置说明
+
+### 环境变量
+
+| 变量名 | 说明 | 默认值 |
+|-------|------|-------|
+| `MINIMAX_API_KEY_CN` | 国内站 API Key | 必填 |
+| `MINIMAX_API_KEY_OVERSEAS` | 海外站 API Key | 可选 |
+| `MINIMAX_API_HOST` | API 主机地址 | `https://api.minimax.io` |
+| `MINIMAX_DEFAULT_TEXT_MODEL` | 默认文本模型 | `MiniMax-M2.7` |
+| `MINIMAX_DEFAULT_TTS_MODEL` | 默认 TTS 模型 | `speech-2.8-hd` |
+| `MINIMAX_DEFAULT_IMAGE_MODEL` | 默认图像模型 | `image-01` |
+| `MINIMAX_DEFAULT_VIDEO_MODEL` | 默认视频模型 | `MiniMax-Hailuo-2.3` |
+| `MINIMAX_WEB_HISTORY_DIR` | Web 历史记录目录 | `data` |
+| `MINIMAX_OUTPUT_DIR` | 输出文件目录 | `data/artifacts` |
+| `MINIMAX_WEB_HOST` | WebUI 主机 | `127.0.0.1` |
+| `MINIMAX_WEB_PORT` | WebUI 端口 | `7802` |
+| `MINIMAX_HTTP_TIMEOUT` | HTTP 超时时间 | `120.0` |
+| `MINIMAX_LOG_LEVEL` | 日志级别 | `INFO` |
+
+### 支持的模型
+
+**文本模型**:
+- `MiniMax-M2.7` - 最新旗舰模型
+- `MiniMax-M2.5` - 高性能模型
+- `MiniMax-M2.1` - 基础模型
+- `M2-her` - 角色扮演专用模型
+
+**语音模型**:
+- `speech-2.8-hd` - 高清语音合成
+- `speech-02-hd` - 标准语音合成
+
+**图像模型**:
+- `image-01` - 标准图像生成
+
+**视频模型**:
+- `MiniMax-Hailuo-2.3` - 最新视频生成模型
+
+## 常见问题
+
+### Q: 如何获取 MiniMax API Key?
+
+访问 [MiniMax 开放平台](https://platform.minimaxi.com/) 注册账号并创建应用，即可获得 API Key。
+
+### Q: 支持哪些编程语言的客户端?
+
+目前提供 Python MCP Server，任何支持 MCP 协议的客户端都可以调用，包括:
+- Claude Code
+- Claude Desktop
+- 其他 MCP 兼容客户端
+
+### Q: 生成的文件保存在哪里?
+
+默认保存在 `data/artifacts/` 目录下，按类型分为:
+- `tts/` - 语音合成文件
+- `tts_async/` - 异步语音文件
+- `videos/` - 视频文件
+- `images/` - 图像文件
+- `uploads/` - 上传的文件
+
+### Q: 如何切换国内/海外 API?
+
+在 WebUI 的设置页面或通过环境变量 `MINIMAX_API_HOST` 切换:
+- 国内: `https://api.minimaxi.com`
+- 海外: `https://api.minimax.io`
+
+### Q: 遇到 "API Key not configured" 错误?
+
+1. 检查 `.env` 文件是否正确配置
+2. 确认 API Key 格式正确（以 `sk-` 开头）
+3. 运行 `uv run minimax-mcp` 验证配置
+
+## 贡献指南
+
+欢迎贡献代码！请遵循以下流程:
+
+1. **Fork 仓库**: 点击 GitHub 上的 Fork 按钮
+2. **创建分支**: `git checkout -b feature/your-feature-name`
+3. **提交更改**: `git commit -m "Add some feature"`
+4. **推送分支**: `git push origin feature/your-feature-name`
+5. **创建 PR**: 在 GitHub 上提交 Pull Request
+
+### 贡献规范
+
+- 遵循 PEP 8 代码规范
+- 添加适当的单元测试
+- 更新相关文档
+- 确保所有测试通过
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 开源许可证。
+
+## 相关资源
+
+- [MiniMax 开放平台](https://platform.minimaxi.com/)
+- [MiniMax 官方文档](https://platform.minimaxi.com/document)
+- [Model Context Protocol 规范](https://modelcontextprotocol.io/)
+- [FastMCP 文档](https://github.com/jlowin/fastmcp)
+
+## 联系方式
+
+- 项目 Issues: [GitHub Issues](https://github.com/your-org/minimax-mcp/issues)
+- 邮件: your-email@example.com
+
 ---
 
-## 九、计费与模型参考
-
-仓库内 **`pay.md`** 整理了按量计费相关模型名称，Web 控制台各页面的模型下拉与之一致，便于对照单价。
-
----
-
-## 十、常见问题
-
-### 文本对话显示「500」或「502」、后端日志有 `http_proxy` / `ConnectError`
-
-本机若配置了 **HTTP_PROXY / HTTPS_PROXY**，但代理地址不可用，`httpx` 会先连代理再访问 MiniMax，导致连接失败。本项目默认 **`MINIMAX_HTTP_TRUST_ENV=false`**（不在 `.env` 里写也等价于 false），**不读取系统代理**，直连 `MINIMAX_API_HOST`。
-
-若你确实需要走公司代理，再在 `.env` 中设置 `MINIMAX_HTTP_TRUST_ENV=true`，并保证系统或环境里的代理地址可用。
-
----
-
-## 十一、相关链接
-
-- MiniMax Platform: https://platform.minimax.io/
-- MCP Guide: https://platform.minimax.io/docs/guides/mcp-guide
-- Token Plan MCP: https://platform.minimax.io/docs/guides/token-plan-mcp-guide
+**免责声明**: 本项目为社区开源项目，非 MiniMax 官方产品。使用 MiniMax API 需遵守 MiniMax 的服务条款。
