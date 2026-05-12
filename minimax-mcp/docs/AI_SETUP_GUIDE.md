@@ -252,8 +252,7 @@ minimax-mcp/
 │   ├── backend/          # FastAPI 后端
 │   └── frontend/         # React 前端
 ├── .env.example          # 环境变量模板
-├── README.md             # 完整文档
-└── docs/                 # 详细文档
+└── docs/                 # 详细文档（README 在仓库根目录）
 ```
 
 ---

@@ -8,7 +8,7 @@
 
 MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https://www.minimaxi.com/) 的全模态 AI 能力（文本生成、语音合成、声音克隆、声音设计、图像生成、视频生成、音乐生成）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，让 AI 助手能够直接调用 MiniMax 的各项能力。
 
-![项目架构图](docs/assets/architecture.png)
+![项目架构图](minimax-mcp/docs/assets/architecture.png)
 
 ## 功能特性
 
@@ -36,7 +36,7 @@ MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https
 
 ## 快速开始
 
-> 💡 **提示**: 如果你想让 AI 自动帮你完成所有安装步骤，请查看上方的 [AI 一键搭建](#-ai-一键搭建推荐) 章节，或直接将 [AI_SETUP_GUIDE.md](docs/AI_SETUP_GUIDE.md) 发送给你的 AI 助手。
+> 💡 **提示**: 如果你想让 AI 自动帮你完成所有安装步骤，请查看上方的 [AI 一键搭建](#-ai-一键搭建推荐) 章节，或直接将 [AI_SETUP_GUIDE.md](minimax-mcp/docs/AI_SETUP_GUIDE.md) 发送给你的 AI 助手。
 
 ### 环境要求
 
@@ -50,8 +50,11 @@ MiniMax MCP Server 是一个功能强大的开源项目，它将 [MiniMax](https
 
 ```bash
 git clone https://github.com/your-org/minimax-mcp.git
+cd your-repo-name
 cd minimax-mcp
 ```
+
+将 `your-repo-name` 替换为克隆后的仓库根目录名（通常与 GitHub 仓库名一致）。后续安装命令均在 `minimax-mcp` 子目录下执行。
 
 #### 2. 安装 Python 依赖
 
@@ -207,7 +210,7 @@ npm run dev
 
 #### WebUI 功能模块
 
-![WebUI 界面](docs/assets/webui-preview.png)
+![WebUI 界面](minimax-mcp/docs/assets/webui-preview.png)
 
 | 模块 | 功能描述 |
 |-----|---------|
@@ -225,61 +228,64 @@ npm run dev
 
 ## 项目结构
 
+本仓库根目录包含说明文档与许可证；Python / WebUI 项目位于 `minimax-mcp/` 子目录。
+
 ```
-minimax-mcp/
-├── src/minimax_mcp/          # MCP Server 核心代码
-│   ├── server.py             # FastMCP 服务器入口
-│   ├── client.py             # MiniMax HTTP 客户端
-│   ├── models.py             # Pydantic 数据模型
-│   ├── config.py             # 配置管理
-│   ├── request_context.py    # 请求上下文管理
-│   └── api/                  # API 实现模块
-│       ├── chat.py           # 文本生成
-│       ├── tts.py            # 语音合成
-│       ├── voice.py          # 声音克隆/设计
-│       ├── image.py          # 图像生成
-│       ├── video.py          # 视频生成
-│       ├── music.py          # 音乐生成
-│       ├── tts_async.py      # 异步语音
-│       ├── video_agent.py    # 模板视频
-│       └── usage.py          # 用量查询
-│
-├── webui/                    # WebUI 应用
-│   ├── backend/              # FastAPI 后端
-│   │   ├── main.py           # FastAPI 入口
-│   │   ├── minimax_request_middleware.py
-│   │   └── routers/          # API 路由
-│   │       ├── chat.py
-│   │       ├── tts.py
-│   │       ├── voice.py
-│   │       ├── image.py
-│   │       ├── video.py
-│   │       ├── music.py
-│   │       ├── tts_async.py
-│   │       ├── video_agent.py
-│   │       ├── files.py
-│   │       ├── config.py
-│   │       └── history.py
-│   │
-│   └── frontend/             # React 前端
-│       ├── src/
-│       │   ├── App.tsx       # 应用路由
-│       │   ├── components/   # 通用组件
-│       │   ├── pages/        # 页面组件
-│       │   ├── lib/          # 工具函数
-│       │   └── hooks/        # React Hooks
-│       └── package.json
-│
-├── tests/                    # 测试用例
-├── data/                     # 数据存储目录
-│   └── artifacts/            # 生成的文件
-├── pyproject.toml            # Python 项目配置
-├── .env.example              # 环境变量示例
+<仓库根>/
+├── README.md                 # 本文件
 ├── LICENSE                   # MIT 许可证
-└── README.md                 # 本文件
+└── minimax-mcp/
+    ├── src/minimax_mcp/          # MCP Server 核心代码
+    │   ├── server.py             # FastMCP 服务器入口
+    │   ├── client.py             # MiniMax HTTP 客户端
+    │   ├── models.py             # Pydantic 数据模型
+    │   ├── config.py             # 配置管理
+    │   ├── request_context.py    # 请求上下文管理
+    │   └── api/                  # API 实现模块
+    │       ├── chat.py           # 文本生成
+    │       ├── tts.py            # 语音合成
+    │       ├── voice.py          # 声音克隆/设计
+    │       ├── image.py          # 图像生成
+    │       ├── video.py          # 视频生成
+    │       ├── music.py          # 音乐生成
+    │       ├── tts_async.py      # 异步语音
+    │       ├── video_agent.py    # 模板视频
+    │       └── usage.py          # 用量查询
+    │
+    ├── webui/                    # WebUI 应用
+    │   ├── backend/              # FastAPI 后端
+    │   │   ├── main.py           # FastAPI 入口
+    │   │   ├── minimax_request_middleware.py
+    │   │   └── routers/          # API 路由
+    │   │       ├── chat.py
+    │   │       ├── tts.py
+    │   │       ├── voice.py
+    │   │       ├── image.py
+    │   │       ├── video.py
+    │   │       ├── music.py
+    │   │       ├── tts_async.py
+    │   │       ├── video_agent.py
+    │   │       ├── files.py
+    │   │       ├── config.py
+    │   │       └── history.py
+    │   │
+    │   └── frontend/             # React 前端
+    │       ├── src/
+    │       │   ├── App.tsx       # 应用路由
+    │       │   ├── components/   # 通用组件
+    │       │   ├── pages/        # 页面组件
+    │       │   ├── lib/          # 工具函数
+    │       │   └── hooks/        # React Hooks
+    │       └── package.json
+    │
+    ├── tests/                    # 测试用例
+    ├── data/                     # 数据存储目录
+    │   └── artifacts/            # 生成的文件
+    ├── pyproject.toml            # Python 项目配置
+    └── .env.example              # 环境变量示例
 ```
 
-详细的项目结构说明请查看 [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)。
+详细的项目结构说明请查看 [docs/PROJECT_STRUCTURE.md](minimax-mcp/docs/PROJECT_STRUCTURE.md)。
 
 ## 开发指南
 
@@ -288,6 +294,7 @@ minimax-mcp/
 ```bash
 # 1. 克隆仓库
 git clone https://github.com/your-org/minimax-mcp.git
+cd your-repo-name
 cd minimax-mcp
 
 # 2. 创建虚拟环境

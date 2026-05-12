@@ -1,6 +1,7 @@
 # Local secrets / environment (do not commit)
 .env
 .env.*
+!.env.example
 
 # Python bytecode & virtual environments
 __pycache__/

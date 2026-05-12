@@ -2,7 +2,7 @@
 name = "minimax-mcp"
 version = "0.1.0"
 description = "MiniMax MCP Server，把 MiniMax 全模态能力（Chat / 图像 / 视频 / TTS / 声音克隆 / 声音设计 / 音乐生成）封装为 stdio MCP，供 Claude Code 与其他 MCP 客户端调用。"
-readme = "README.md"
+readme = "../README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "MiniMax" }]
