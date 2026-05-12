@@ -6,7 +6,7 @@
 
 > **将 MiniMax 全模态能力接入 MCP 客户端，并提供本地 Web 工作台：统一创作、落盘管理与历史回溯**
 
-MiniMax MCP Server 将 [MiniMax](https://www.minimaxi.com/) 的全模态能力（文本生成、语音合成、声音克隆与音色设计、图像 / 视频 / 音乐生成等）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，供 Claude Code、Claude Desktop 等客户端直接调用。
+MiniMax_Workbench 将 [MiniMax](https://www.minimaxi.com/) 的全模态能力（文本生成、语音合成、声音克隆与音色设计、图像 / 视频 / 音乐生成等）封装为符合 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 标准的工具，供 Claude Code、Claude Desktop 等客户端直接调用。
 
 与此同时，项目内置**本地 Web 工作台**：在浏览器里即可完成调用与预览，将图像、音频、视频、音乐等生成物**便捷保存到本机**（默认落在项目数据目录，可按需配置），并配合**历史记录**支持回溯参数与结果、在既有上下文中继续迭代，减少重复输入与「找不回上次那条」的困扰。
 
